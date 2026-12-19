@@ -4,6 +4,10 @@
 
 JoinWitness 是面向开发者和数据分析师的本地命令行预检工具。提供两个 CSV、连接键和预期关系后，它会计算精确的结果行数，检查重复键与未匹配行，并生成可离线打开的 HTML 报告和 JSON 结果。
 
+**[在线试试这四笔订单](https://loaff123.github.io/joinwitness/#zh)** · [查看原始报告](https://loaff123.github.io/joinwitness/report.html)
+
+取消勾选一条客户记录，观察总额的变化。每位客户只留一条记录后，左连接的合计会从 510 回到 250。
+
 **当前状态：**0.1.0，采用 [MIT 许可证](../LICENSE)。请从本仓库或自行构建的 wheel 安装；尚未发布到 PyPI。
 
 [English](../README.md) · [完整语义说明](SEMANTICS.md) · [隐私说明](PRIVACY.md) · [同类工具对比](COMPARISON.md)

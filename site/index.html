@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Join four sample orders to customer records. See which matches repeat an amount and how an inner join drops unmatched orders.">
+<title>JoinWitness · Four orders, eight rows</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --paper:#f6f4ed; --card:#fffefa; --ink:#142c36; --muted:#52646a; --line:#d9dfd9;
+    --teal:#12685f; --green:#e8f2eb; --orange:#a6431e; --peach:#faeee4;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  }
+  * { box-sizing:border-box }
+  body { width:min(1090px,92%); margin:auto; color:var(--ink); background:var(--paper); font:15px/1.45 system-ui,sans-serif }
+  a { color:var(--teal); text-underline-offset:4px }
+  a:hover { color:var(--orange) }
+  button { cursor:pointer; font:inherit; font-size:14px; font-weight:600; border:1px solid #bac9c4; padding:8px 14px; background:var(--card); border-radius:6px; color:var(--ink) }
+  button:hover,label:hover { background:var(--green) }
+  :focus-visible { outline:3px solid #157eae; outline-offset:3px }
+  header,nav,.brand,.actions,.switch,footer { display:flex; align-items:center; gap:14px }
+  header,.actions,footer { justify-content:space-between; flex-wrap:wrap }
+  header { border-bottom:1px solid var(--line); padding:18px 0 }
+  .brand { gap:10px; font-size:19px; font-weight:750; letter-spacing:-.6px }
+  .mark { display:flex; gap:3px; align-items:center; justify-content:center; width:30px; height:30px; background:var(--ink); border-radius:7px }
+  .mark i { width:6px; height:14px; border:1.5px solid var(--paper); border-radius:3px; transform:rotate(-22deg) }
+  .mark i + i { border-color:#eda97b }
+  nav a { font-size:14px; font-weight:600; text-decoration:none }
+  #lang { padding:6px 12px; background:transparent }
+  h1 { font:400 clamp(34px,4.8vw,57px)/1.1 Georgia,"Songti SC",serif; letter-spacing:-.045em; margin:32px 0 10px; text-wrap:balance }
+  :lang(zh-CN) h1 { letter-spacing:0 }
+  p { margin:0; color:var(--muted) }
+  code { color:var(--teal); font: .95em var(--mono) }
+  .summary { background:#132e38; color:var(--card); display:grid; grid-template-columns: .9fr 1.1fr 1.1fr; border-radius:10px; margin:24px 0 18px; padding:20px 0 }
+  .summary > div { padding:0 clamp(16px,3vw,36px) }
+  .summary > div + div { border-left:1px solid #45616a }
+  .summary span { display:block; font-size:13px; color:#c8d9da }
+  .summary strong { display:block; font:400 clamp(28px,3.5vw,42px)/1.15 var(--mono); letter-spacing:-.045em; margin-top:6px }
+  .summary b { font-weight:500; color:#ffc495 }
+  .summary em { font:400 .8em system-ui; color:#89aaa9; vertical-align:8% }
+  .summary .check { display:grid; align-content:center; gap:8px }
+  #verdict { font-size:clamp(16px,1.8vw,21px); font-weight:600 }
+  #verdict.pass { color:#a6ebd1 }
+  .switch { gap:0; padding:3px; background:#e0e6e1; border-radius:8px }
+  .switch button { background:transparent; border:0; padding:7px 19px }
+  .switch button[aria-pressed=true] { background:var(--teal); color:white }
+  #reset { border-color:transparent; background:none; color:var(--teal); text-decoration:underline; text-underline-offset:4px }
+  .actions { margin-bottom:16px; gap:10px }
+  .ledger { display:grid; grid-template-columns:1fr 1fr; background:var(--card); border:1px solid #ccd6d1; border-radius:10px; overflow:hidden }
+  section { min-width:0; display:flex; flex-direction:column }
+  section + section { border-left:1px solid #ccd6d1 }
+  h2 { font-size:18px; letter-spacing:-.025em; margin:18px 20px 4px }
+  h2 span { font:13px var(--mono); color:var(--teal); margin-right:9px }
+  section p { margin:0 20px 16px; font-size:14px }
+  table { width:100%; font-size:14px; text-align:left; border-spacing:0; table-layout:fixed }
+  th,td { padding:0 6px; height:36px; border-top:1px solid var(--line) }
+  th { font-size:12px; color:var(--muted); font-weight:600; background:#f2f4ef }
+  th:first-child,td:first-child { padding-left:20px }
+  th:last-child,td:last-child { padding-right:20px }
+  td { font-family:var(--mono) }
+  #source th:nth-child(3) { width:21% }
+  #source td:nth-child(3),#source th:nth-child(3) { padding-right:15px }
+  #source td:first-child:last-child { padding-left:6px }
+  #source th:last-child { width:33% }
+  #source td:first-child:not(:last-child) { font-weight:bold }
+  #result th:nth-child(3) { width:22% }
+  #result th:last-child,#result td:last-child,#source td:nth-child(3),#source th:nth-child(3) { text-align:right }
+  #source td:last-child,#result td:nth-child(2),#result td:nth-child(3) { font:14px system-ui,sans-serif }
+  input { width:17px; height:17px; accent-color:var(--teal); cursor:pointer }
+  label { display:flex; align-items:center; gap:5px; min-height:35px; cursor:pointer; padding:0 3px; border-radius:4px }
+  label:has(:not(:checked)) { color:var(--muted); text-decoration:line-through }
+  #source td:last-child { padding-right:8px }
+  .extra { background:var(--peach) }
+  .extra td:first-child { box-shadow:inset 3px 0 #df9b6d }
+  .extra td:nth-child(3),.extra td:last-child { color:var(--orange); font-weight:600 }
+  .unmatched { color:var(--muted) }
+  section .note { background:#f8f9f5; padding:14px 20px; margin:auto 0 0; border-top:1px solid var(--line); line-height:1.6 }
+  .explain { margin:18px 0 32px; display:flex; flex-wrap:wrap; gap:8px 24px; font-size:14px; color:var(--muted) }
+  .explain b { color:var(--ink); font:600 15px var(--mono); margin-left:6px }
+  footer { border-top:1px solid #c7d3cc; font-size:14px; padding:20px 0 35px }
+  footer a { font-weight:600 }
+  @media (max-width:880px) {
+    body { max-width:630px }
+    .ledger { grid-template-columns:1fr }
+    section + section { border:0; border-top:2px solid var(--teal) }
+    .summary { grid-template-columns:2fr 3fr; padding:15px 0; row-gap:14px }
+    .summary .check { grid-column:span 2; display:flex; justify-content:space-between; align-items:center; border:0; border-top:1px solid #45616a; padding-top:12px }
+    .summary strong { font-size:clamp(23px,6.6vw,38px) }
+    label { min-height:40px }
+  }
+  @media (max-width:880px) and (min-height:580px) {
+    .summary { position:sticky; top:0; z-index:1 }
+    input,button { scroll-margin-top:155px }
+  }
+  @media (min-width:881px) {
+    section .note { min-height:74px }
+  }
+  @media (max-width:540px) {
+    body { width:94% }
+    header { padding:12px 0; gap:8px }
+    nav { gap:10px }
+    h1 { margin-top:24px }
+    .summary { margin-top:18px }
+    .summary > div { padding:0 10px }
+    .summary strong { letter-spacing:-.08em }
+    #verdict { font-size:14px }
+    .switch { width:100% }
+    .switch button { flex:1 }
+    button { font-size:13px; padding:9px }
+    .actions > div + div { display:flex; justify-content:space-between; width:100% }
+    h2,section p { margin-inline:10px }
+    section .note { padding:12px 10px }
+    th,td { padding:0 2px; font-size:clamp(11px,3.2vw,14px) }
+    th:first-child,td:first-child { padding-left:9px }
+    th:last-child,td:last-child { padding-right:9px }
+    label { gap:3px; padding:0 }
+    input { margin:0; flex:none }
+    #source th:last-child { width:36% }
+    #source td:first-child:last-child { padding-left:2px }
+    #source td:nth-child(3),#source th:nth-child(3) { padding-right:8px }
+    #source td:last-child,#result td:nth-child(2),#result td:nth-child(3) { font-size:clamp(11px,3.2vw,14px) }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>JoinWitness</div>
+  <nav><a href="https://github.com/loaff123/joinwitness">GitHub ↗</a><button id="lang" lang="zh-CN">中文</button></nav>
+</header>
+<main>
+  <h1 data-zh="哪几笔订单被重复计算了？">Which orders get counted again?</h1>
+  <p data-zh="四笔模拟订单合计 250。按 customer_id 连接两表，每匹配一条客户记录，订单金额就计入一次。">Four sample orders total 250. Join them on <code>customer_id</code> and each matching customer record adds a copy of the order amount.</p>
+  <noscript>Enable JavaScript to change the sample data or <a href="./report.html">read the original report</a>.</noscript>
+  <div class="summary" role="status" aria-atomic="true">
+    <div><span data-zh="连接前后行数">Order rows</span><strong>4 <em>→</em> <b id="rows"></b></strong></div>
+    <div><span data-zh="连接前后总额">Total amount</span><strong>250 <em>→</em> <b id="total"></b></strong></div>
+    <div class="check"><span data-zh="多对一检查">Many-to-one check</span><b id="verdict"></b></div>
+  </div>
+  <div class="actions">
+    <div class="switch" role="group" aria-label="Join">
+      <button id="left" aria-pressed="true" data-zh="左连接">Left join</button>
+      <button id="inner" aria-pressed="false" data-zh="内连接">Inner join</button>
+    </div>
+    <div>
+      <button id="unique" data-zh="每个客户只保留首条记录">Keep the first record per ID</button>
+      <button id="reset" data-zh="重置示例">Reset example</button>
+    </div>
+  </div>
+  <div class="ledger">
+    <section>
+      <h2 id="a"><span>01</span><strong data-zh="订单与客户记录">Orders and customer records</strong></h2>
+      <p data-zh="取消勾选客户分组，观察合计金额的变化。">Uncheck a segment to remove that customer record.</p>
+      <table id="source" aria-labelledby="a">
+        <thead><tr><th data-zh="订单">Order</th><th data-zh="客户">ID</th><th data-zh="金额">Amount</th><th data-zh="客户分组">Segment</th></tr></thead>
+        <tbody id="inputs"></tbody>
+      </table>
+      <p class="note" data-zh="C004 没有客户记录。客户表中的 C005（Prospect）没有订单，两种连接都不会显示这位客户。">C004 has no customer record. C005 (Prospect) has no orders, so neither join includes that customer.</p>
+    </section>
+    <section>
+      <h2 id="b"><span>02</span><strong data-zh="连接结果预览">Joined rows</strong></h2>
+      <p data-zh="每个标为“重复”的行都会再次计入该笔订单的金额。">Each row marked “Extra” counts an order again.</p>
+      <table id="result" aria-labelledby="b">
+        <thead><tr><th data-zh="订单">Order</th><th data-zh="客户分组">Segment</th><th data-zh="类型">Row</th><th data-zh="金额">Amount</th></tr></thead>
+        <tbody id="output"></tbody>
+      </table>
+      <p class="note" id="effect"></p>
+    </section>
+  </div>
+  <div class="explain">
+    <span><span data-zh="重复金额净额">Sum of extra amounts</span><b id="signed"></b></span>
+    <span><span data-zh="重复金额绝对值之和">Sum of absolute extra amounts</span><b id="absolute"></b></span>
+    <span><span data-zh="移除的金额">Dropped amount</span><b id="dropped"></b></span>
+    <span><span data-zh="总额变化">Net change</span><b id="change"></b></span>
+  </div>
+</main>
+<footer>
+  <p data-zh="这里只展示模拟数据。命令行工具会按键汇总来预测结果，无需生成所有连接行。">This sample shows the rows. The CLI predicts totals by counting matches per key.</p>
+  <a href="./report.html" data-zh="查看原始示例报告 →">Original sample report →</a>
+  <a href="https://github.com/loaff123/joinwitness#install" data-zh="用命令行检查自己的 CSV →">Check your CSVs with the CLI →</a>
+</footer>
+<script>
+  const byId = id => document.getElementById(id);
+  const orders = [
+    ['O-1001', 'C001', 100, ['Retail', 'Wholesale', 'Partner']],
+    ['O-1002', 'C002',  90, ['Retail', 'Partner']],
+    ['O-1003', 'C003', -30, ['Retail', 'Wholesale']],
+    ['O-1004', 'C004',  90, []]
+  ];
+  // C005 in examples/demo/customers.csv has no orders. It contributes to neither join.
+  let inner = false, zh = false;
+  const t = (en, cn) => zh ? cn : en;
+  const signed = n => n > 0 ? '+' + n : n;
+  const labels = [...document.querySelectorAll('[data-zh]')];
+  labels.forEach(el => { el.dataset.en = el.innerHTML; });
+  const checks = orders.map(([order, key, amount, segments]) => {
+    const group = [];
+    for (const segment of segments.length ? segments : [null]) {
+      const row = byId('inputs').insertRow();
+      if (!group.length) {
+        for (const value of [order, key, amount]) {
+          const cell = row.insertCell();
+          cell.rowSpan = segments.length || 1;
+          cell.textContent = value;
+        }
+      }
+      const cell = row.insertCell();
+      if (segment) {
+        const label = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = true;
+        box.setAttribute('aria-label', key + ' ' + segment);
+        box.onchange = render;
+        group.push(box);
+        label.append(box, segment);
+        cell.append(label);
+      } else {
+        cell.textContent = '—';
+        cell.className = 'unmatched';
+      }
+    }
+    return group;
+  });
+
+  function render() {
+    const output = byId('output');
+    output.replaceChildren();
+    let total = 0, repeated = 0, absolute = 0, dropped = 0, duplicates = 0, missing = 0;
+    orders.forEach(([order, , amount, segments], i) => {
+      const matches = segments.filter((s, j) => checks[i][j].checked);
+      if (matches.length > 1) duplicates++;
+      if (!matches.length) {
+        missing++;
+        if (inner) { dropped += amount; return; }
+        matches.push(null);
+      }
+      matches.forEach((segment, j) => {
+        const row = output.insertRow();
+        const type = j ? t('Extra','重复') : segment ? t('First','首行') : t('No match','未匹配');
+        if (j) {
+          repeated += amount;
+          absolute += Math.abs(amount);
+          row.className = 'extra';
+        }
+        if (!segment) row.className = 'unmatched';
+        for (const value of [order, segment || 'NULL', type, amount]) row.insertCell().textContent = value;
+        total += amount;
+      });
+    });
+    byId('rows').textContent = output.rows.length;
+    if (!output.rows.length) {
+      const cell = output.insertRow().insertCell();
+      cell.colSpan = 4;
+      cell.textContent = t('No orders have a match.','所有订单都没有匹配记录。');
+    }
+    byId('total').textContent = total;
+    byId('signed').textContent = signed(repeated);
+    byId('absolute').textContent = absolute;
+    byId('dropped').textContent = dropped;
+    byId('change').textContent = signed(total - 250);
+    byId('verdict').classList.toggle('pass', !duplicates);
+    byId('verdict').textContent = duplicates
+      ? t('Fail · ' + duplicates + ' repeated ID' + (duplicates === 1 ? '' : 's'), '未通过 · ' + duplicates + ' 个客户编号重复')
+      : t('Pass · IDs are unique', '通过 · 客户编号唯一');
+    const subject = missing + t(' unmatched order' + (missing === 1 ? '' : 's'), ' 笔未匹配的订单');
+    byId('effect').textContent = inner
+      ? t('The inner join drops ' + subject + ', removing ' + dropped + ' from the total.', '内连接移除了 ' + subject + '，移除的金额为 ' + dropped + '。')
+      : t('The left join keeps ' + subject + '. The segment is NULL.', '左连接保留了 ' + subject + '，每笔显示一行，客户分组为 NULL。');
+    byId('left').setAttribute('aria-pressed', !inner);
+    byId('inner').setAttribute('aria-pressed', inner);
+  }
+  byId('left').onclick = () => { inner = false; render(); };
+  byId('inner').onclick = () => { inner = true; render(); };
+  byId('unique').onclick = () => {
+    checks.forEach(group => group.forEach((box, i) => { box.checked = i === 0; }));
+    render();
+  };
+  byId('reset').onclick = () => {
+    inner = false;
+    checks.flat().forEach(box => { box.checked = true; });
+    render();
+  };
+  byId('lang').onclick = () => {
+    zh = !zh;
+    document.documentElement.lang = t('en', 'zh-CN');
+    document.title = t('JoinWitness · Four orders, eight rows','JoinWitness · 四笔订单，八行结果');
+    byId('lang').textContent = t('中文', 'English');
+    byId('lang').lang = t('zh-CN', 'en');
+    document.querySelector('.switch').setAttribute('aria-label', t('Join','连接类型'));
+    labels.forEach(el => { el.innerHTML = t(el.dataset.en, el.dataset.zh); });
+    render();
+  };
+  if (location.hash === '#zh') byId('lang').click();
+  else render();
+</script>
+</body>
+</html>

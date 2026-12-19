@@ -8,6 +8,10 @@ JoinWitness is a local-first command-line preflight for developers and analysts.
 
 [简体中文](docs/README.zh-CN.md) · [Exact semantics](docs/SEMANTICS.md) · [Privacy](docs/PRIVACY.md) · [Alternatives](docs/COMPARISON.md)
 
+**[Try the four-order example](https://loaff123.github.io/joinwitness/)** · [Original report](https://loaff123.github.io/joinwitness/report.html)
+
+Uncheck a customer record and watch the total change. Keeping one record per customer brings the left join back from 510 to 250.
+
 ## The mistake it catches
 
 Four orders should still be four orders after adding customer information. If a customer appears three times in the lookup, their order appears three times after the join. Negative amounts can partly hide the damage.
